@@ -21,15 +21,16 @@
   h1 .look{color:var(--amber)}
   .tag{color:var(--dim);font-size:15px}
   #hud{
-    max-width:1280px;margin:12px auto 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;
+    max-width:1280px;margin:12px auto 10px;display:flex;gap:7px;flex-wrap:wrap;align-items:stretch;
   }
   .pill{
     background:var(--panel);border:1px solid var(--line);border-radius:14px;
-    padding:8px 14px;display:flex;flex-direction:column;justify-content:center;min-width:104px;
+    padding:8px 10px;display:flex;flex-direction:column;justify-content:center;min-width:80px;
   }
+  #sceneName{font-size:19px;white-space:nowrap}
   .pill .k{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--dim)}
   .pill .v{font-size:22px;font-weight:700;line-height:1.15}
-  #remainingPill{background:linear-gradient(160deg,#4a3405,#2c2108);border-color:var(--amber);min-width:196px}
+  #remainingPill{background:linear-gradient(160deg,#4a3405,#2c2108);border-color:var(--amber);min-width:208px}
   #remainingPill .v{color:var(--amber);font-size:26px}
   #pips{display:flex;gap:5px;margin-top:4px}
   .pip{width:15px;height:15px;border-radius:50%;border:2px solid var(--dim);background:transparent}
@@ -37,7 +38,7 @@
   .spacer{flex:1}
   button{
     font:inherit;font-weight:700;color:var(--ink);background:var(--panel2);
-    border:1px solid var(--line);border-radius:14px;padding:10px 18px;cursor:pointer;
+    border:1px solid var(--line);border-radius:14px;padding:10px 10px;cursor:pointer;white-space:nowrap;
   }
   button:hover:not(:disabled){border-color:var(--amber);color:var(--amber)}
   button:disabled{opacity:.38;cursor:default}
@@ -89,6 +90,7 @@
   <div class="pill"><span class="k">Misses</span><span class="v" id="misses">0</span></div>
   <div class="spacer"></div>
   <button id="hintBtn" type="button">Hint (3)</button>
+  <button id="lensBtn" type="button">Lens: off</button>
   <button id="soundBtn" type="button">Sound: on</button>
   <button id="restartBtn" type="button">Restart</button>
   <button id="nextBtn" class="primary" type="button" disabled>Next scene</button>
@@ -118,8 +120,10 @@
 <p id="msg" role="status" aria-live="polite"></p>
 <footer>
   Mouse or touch: click the changed detail in either picture.
-  Keys: <kbd>H</kbd> hint, <kbd>R</kbd> restart, <kbd>1</kbd>–<kbd>4</kbd> pick a scene,
-  <kbd>Enter</kbd> start / next. Four hand-drawn scenes, seven differences each,
+  Keys: <kbd>H</kbd> hint, <kbd>L</kbd> magnifying lens (it zooms both pictures
+  at once), <kbd>R</kbd> restart, <kbd>1</kbd>–<kbd>4</kbd> pick a scene,
+  <kbd>Enter</kbd> start / next. Finds in a row earn a streak bonus; a miss
+  breaks the streak. Four hand-drawn scenes, seven differences each,
   no downloads — the whole game is this one file.
 </footer>
 
@@ -326,15 +330,15 @@ function drawOasis(c, twin){
   if (!twin.has("coconut")) circ(c, px, py + 26, 10, "#7a4a2b");                            // diff: third coconut
   palm(606, 478, 0.9, -1);
   /* camel with saddle blanket */
-  ell(c, 128, 392, 62, 34, "#c98d54");
-  ell(c, 104, 362, 26, 22, "#c98d54"); ell(c, 150, 360, 24, 20, "#c98d54");
+  ell(c, 88, 392, 62, 34, "#c98d54");
+  ell(c, 64, 362, 26, 22, "#c98d54"); ell(c, 110, 360, 24, 20, "#c98d54");
   c.strokeStyle = "#c98d54"; c.lineWidth = 20; c.lineCap = "round"; c.beginPath();
-  c.moveTo(182, 382); c.quadraticCurveTo(214, 350, 220, 312); c.stroke();
-  ell(c, 228, 306, 22, 13, "#d69c60", -0.35); circ(c, 234, 300, 3, "#33241a");
-  poly(c, [[244, 312], [258, 318], [242, 324]], "#b57a42");
-  for (const lx of [88, 112, 150, 172]){ line(c, lx, 416, lx - 4, 472, "#b57a42", 13); }
-  rect(c, 100, 344, 58, 34, twin.has("blanket") ? "#2a9d8f" : "#c93b4a");                    // diff: blanket
-  rect(c, 100, 344, 58, 8, "#ffd76e"); rect(c, 100, 366, 58, 6, "#ffd76e");
+  c.moveTo(142, 382); c.quadraticCurveTo(168, 352, 176, 314); c.stroke();
+  ell(c, 184, 308, 22, 13, "#d69c60", -0.35); circ(c, 190, 302, 3, "#33241a");
+  poly(c, [[200, 314], [214, 320], [198, 326]], "#b57a42");
+  for (const lx of [50, 74, 110, 132]){ line(c, lx, 416, lx - 4, 472, "#b57a42", 13); }
+  rect(c, 60, 344, 58, 34, twin.has("blanket") ? "#2a9d8f" : "#c93b4a");                     // diff: blanket
+  rect(c, 60, 344, 58, 8, "#ffd76e"); rect(c, 60, 366, 58, 6, "#ffd76e");
   /* cactus */
   rect(c, 668, 386, 30, 104, "#3e9c5f");
   circ(c, 683, 388, 15, "#3e9c5f");
@@ -423,7 +427,7 @@ const SCENES = [
     { id: "rays",     x: 622, y: 102, r: 92, label: "the sun lost some rays" },
     { id: "coconut",  x: 236, y: 355, r: 32, label: "a coconut fell" },
     { id: "duneflag", x: 346, y: 294, r: 32, label: "the dune flag changed colour" },
-    { id: "blanket",  x: 129, y: 361, r: 44, label: "the saddle blanket changed colour" },
+    { id: "blanket",  x: 89,  y: 361, r: 44, label: "the saddle blanket changed colour" },
     { id: "lily",     x: 330, y: 494, r: 28, label: "the pond flower changed colour" },
     { id: "pot",      x: 588, y: 456, r: 34, label: "the small clay pot is gone" },
     { id: "flower",   x: 683, y: 368, r: 30, label: "the cactus flower vanished" },
@@ -445,6 +449,7 @@ const state = {
   level: 0, found: new Set(), misses: 0, score: 0, hints: 3,
   playing: false, startedAt: 0, elapsedBefore: 0, frozenTime: null,
   hintId: null, hintUntil: 0, wrong: null, sound: true, done: false,
+  streak: 0, lens: false, mouse: null,
 };
 const leftCtx = $("left").getContext("2d"), rightCtx = $("right").getContext("2d");
 let audioCtx = null;
@@ -512,15 +517,33 @@ function drawMarkers(c, now){
     }
   }
 }
+/* Offscreen copies let the lens zoom a clean picture on both sides. */
+const off = [document.createElement("canvas"), document.createElement("canvas")];
+off.forEach(cv => { cv.width = W; cv.height = H; });
+const offCtx = off.map(cv => cv.getContext("2d"));
+function drawLens(c, src){
+  const { x, y } = state.mouse, R = 96, zoom = 2.1, half = R / zoom;
+  c.save();
+  c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.clip();
+  c.drawImage(src, x - half, y - half, half * 2, half * 2, x - R, y - R, R * 2, R * 2);
+  c.restore();
+  c.strokeStyle = "#ffb52e"; c.lineWidth = 5;
+  c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.stroke();
+  line(c, x + R * 0.72, y + R * 0.72, x + R * 1.18, y + R * 1.18, "#ffb52e", 13);
+}
 function render(now){
   const twin = new Set(scene().diffs.map(d => d.id));
-  scene().draw(leftCtx, new Set());
-  scene().draw(rightCtx, twin);
-  drawMarkers(leftCtx, now); drawMarkers(rightCtx, now);
+  scene().draw(offCtx[0], new Set());
+  scene().draw(offCtx[1], twin);
+  drawMarkers(offCtx[0], now); drawMarkers(offCtx[1], now);
   if (state.wrong && now < state.wrong.until){
-    const c = state.wrong.side === 0 ? leftCtx : rightCtx, { x, y } = state.wrong;
+    const c = offCtx[state.wrong.side], { x, y } = state.wrong;
     line(c, x - 15, y - 15, x + 15, y + 15, "#ff5d73", 6);
     line(c, x + 15, y - 15, x - 15, y + 15, "#ff5d73", 6);
+  }
+  leftCtx.drawImage(off[0], 0, 0); rightCtx.drawImage(off[1], 0, 0);
+  if (state.lens && state.mouse && state.playing){
+    drawLens(leftCtx, off[0]); drawLens(rightCtx, off[1]);
   }
   $("clock").textContent = fmtTime(elapsed());
   requestAnimationFrame(render);
@@ -530,7 +553,7 @@ function render(now){
 function loadLevel(i, autoplay){
   state.level = ((i % SCENES.length) + SCENES.length) % SCENES.length;
   state.found = new Set(); state.misses = 0; state.hints = 3;
-  state.done = false; state.hintId = null; state.wrong = null;
+  state.done = false; state.hintId = null; state.wrong = null; state.streak = 0;
   state.elapsedBefore = 0; state.frozenTime = null;
   state.playing = !!autoplay; state.startedAt = Date.now();
   $("overlay").hidden = !!autoplay;
@@ -562,16 +585,19 @@ function guess(side, x, y){
   }
   if (best){
     state.found.add(best.id);
-    const gained = 100 + Math.max(0, 60 - Math.floor(elapsed() / 5));
+    state.streak++;
+    const streakBonus = (state.streak - 1) * 20;
+    const gained = 100 + Math.max(0, 60 - Math.floor(elapsed() / 5)) + streakBonus;
     state.score += gained;
     if (state.hintId === best.id) state.hintId = null;
     beep(740, 0.14); setTimeout(() => beep(1108, 0.18), 90);
-    say("Found it — " + best.label + ". +" + gained + " points, " +
+    say("Found it — " + best.label + ". +" + gained + " points" +
+        (streakBonus ? " (streak ×" + state.streak + ")" : "") + ", " +
         remaining() + " still hiding.");
     syncHud();
     if (remaining() === 0) finishScene();
   } else {
-    state.misses++; state.score = Math.max(0, state.score - 25);
+    state.misses++; state.streak = 0; state.score = Math.max(0, state.score - 25);
     state.wrong = { side, x, y, until: performance.now() + 650 };
     beep(180, 0.2, "square", 0.07);
     say("No change there — that detail is identical. −25 points.", true);
@@ -589,11 +615,22 @@ function useHint(){
   syncHud();
 }
 for (const [id, side] of [["left", 0], ["right", 1]]){
-  $(id).addEventListener("pointerdown", ev => {
+  const toScene = ev => {
     const r = ev.target.getBoundingClientRect();
-    guess(side, (ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H);
+    return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H };
+  };
+  $(id).addEventListener("pointerdown", ev => {
+    const p = toScene(ev); guess(side, p.x, p.y);
   });
+  $(id).addEventListener("pointermove", ev => { state.mouse = toScene(ev); });
+  $(id).addEventListener("pointerleave", () => { state.mouse = null; });
 }
+function toggleLens(){
+  state.lens = !state.lens;
+  $("lensBtn").textContent = "Lens: " + (state.lens ? "on" : "off");
+  if (state.lens) say("Lens on — it zooms the same spot in both pictures at once.");
+}
+$("lensBtn").addEventListener("click", toggleLens);
 $("hintBtn").addEventListener("click", useHint);
 $("restartBtn").addEventListener("click", () => { state.score = 0; loadLevel(state.level, true); });
 $("soundBtn").addEventListener("click", () => {
@@ -614,6 +651,7 @@ SCENES.forEach((s, i) => {
 document.addEventListener("keydown", ev => {
   const k = ev.key.toLowerCase();
   if (k === "h") useHint();
+  else if (k === "l") toggleLens();
   else if (k === "r"){ state.score = 0; loadLevel(state.level, true); }
   else if (k >= "1" && k <= "4"){ state.score = 0; loadLevel(Number(k) - 1, true); }
   else if (k === "enter" && !$("overlay").hidden) $("startBtn").click();
@@ -630,7 +668,7 @@ if (params.has("shot") || params.has("demo")){
   const n = Math.min(scene().diffs.length - 3, Math.max(0, Number(params.get("found") || 3)));
   scene().diffs.slice(0, n).forEach(d => state.found.add(d.id));
   state.score = 420 + n * 130; state.misses = 1; state.hints = 2;
-  state.frozenTime = 47 + lvl * 23; state.playing = false;
+  state.frozenTime = 47 + lvl * 23;
   say("Found it — " + scene().diffs[n - 1].label + ". " + remaining() + " still hiding.");
   syncHud();
 }

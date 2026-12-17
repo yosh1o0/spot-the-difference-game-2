@@ -24,8 +24,9 @@ serve it locally:
 node serve.ts        # then open http://localhost:8080
 ```
 
-Mouse/touch to click a change; keys `H` hint, `R` restart, `1`–`4` pick a
-scene, `Enter` start/next.
+Mouse/touch to click a change; keys `H` hint, `L` magnifying lens (it zooms
+the same spot in both pictures at once), `R` restart, `1`–`4` pick a scene,
+`Enter` start/next. Finds in a row earn a streak bonus; a miss breaks it.
 
 ## Entry program
 
